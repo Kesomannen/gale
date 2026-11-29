@@ -1362,6 +1362,18 @@
 		}
 	},
 	{
+		"name": "HANDS OVER",
+		"slug": "hands-over",
+		"modLoader": {
+			"name": "BepInEx"
+		},
+		"platforms": {
+			"steam": {
+				"id": 4661070
+			}
+		}
+	},
+	{
 		"name": "Hades II",
 		"slug": "hades-ii",
 		"modLoader": {
