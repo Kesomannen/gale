@@ -13,21 +13,28 @@
 
 	let { onselect }: Props = $props();
 
-	let shownGames = $state(games.list);
 	let searchTerm = $state('');
 
-	function refresh(searchTerm: string) {
-		let lowerSearch = searchTerm.toLowerCase();
+	function normalizeGameSearch(value: string) {
+		return value
+			.normalize('NFD')
+			.toLowerCase()
+			.replace(/[^\p{L}\p{N}]/gu, '');
+	}
 
-		let newGames =
-			searchTerm.length > 0
-				? games.list.filter((game) => {
-						return game.name.toLowerCase().includes(lowerSearch);
-					})
-				: games.list;
+	let shownGames = $derived.by(() => {
+		const query = searchTerm.trim();
+		const normalizedQuery = normalizeGameSearch(query);
+		const literalQuery = query.toLowerCase();
+		const matchingGames = games.list.filter(({ name }) => {
+			if (!query) return true;
+			return normalizedQuery
+				? normalizeGameSearch(name).includes(normalizedQuery)
+				: name.toLowerCase().includes(literalQuery);
+		});
 
-		newGames.sort((a, b) => {
-			if (searchTerm.length === 0) {
+		return matchingGames.sort((a, b) => {
+			if (!query) {
 				if (a.favorite && !b.favorite) return -1;
 				if (!a.favorite && b.favorite) return 1;
 
@@ -37,12 +44,6 @@
 
 			return a.name.localeCompare(b.name);
 		});
-
-		shownGames = newGames;
-	}
-
-	$effect(() => {
-		refresh(searchTerm);
 	});
 </script>
 
@@ -59,7 +60,6 @@
 					{onselect}
 					onfavorite={(favorite) => {
 						game.favorite = favorite;
-						refresh(searchTerm);
 					}}
 				/>
 			{/each}
