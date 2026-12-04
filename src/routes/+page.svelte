@@ -311,7 +311,7 @@
 				</HelpCard>
 			{/if}
 		{:else}
-			<ReorderableList bind:items {onmove} {reorderable}>
+			<ReorderableList bind:items queryArgs={profileQuery.current} {onmove} {reorderable}>
 				{#snippet mod({ mod, index })}
 					<ProfileModListItem
 						{mod}

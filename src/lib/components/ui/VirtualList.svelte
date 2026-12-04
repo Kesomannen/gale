@@ -43,6 +43,23 @@
 	let top = $state(0);
 	let bottom = $state(0);
 	let average_height: number;
+	// Changing the native scrollbar's range while dragging resets its drag origin.
+	let dragHeight: number | null = $state(null);
+
+	function handlePointerDown(event: PointerEvent) {
+		// Native scrollbar events target the viewport rather than a rendered row.
+		if (event.button === 0 && event.target === viewport) {
+			dragHeight = viewport.scrollHeight;
+		}
+	}
+
+	async function releaseScrollbar() {
+		if (dragHeight === null) return;
+		const atBottom = viewport.scrollTop + viewport.clientHeight >= dragHeight - 1;
+		dragHeight = null;
+		await tick();
+		if (atBottom) viewport.scrollTo(0, viewport.scrollHeight);
+	}
 
 	async function refresh(items: T[], viewportHeight: number, itemHeight: number | undefined) {
 		const { scrollTop } = viewport;
@@ -69,7 +86,8 @@
 		end = i;
 
 		const remaining = items.length - end;
-		average_height = (top + contentHeight) / end;
+		// contentHeight is relative to the viewport, so restore the scroll offset.
+		average_height = end > 0 ? (scrollTop + contentHeight) / end : (itemHeight ?? 0);
 
 		bottom = remaining * average_height;
 		heightMap.length = items.length;
@@ -150,6 +168,16 @@
 			'svelte-virtual-list-row'
 		) as HTMLCollectionOf<HTMLElement>;
 		mounted = true;
+		viewport.addEventListener('pointerdown', handlePointerDown);
+		window.addEventListener('pointerup', releaseScrollbar);
+		window.addEventListener('pointercancel', releaseScrollbar);
+		window.addEventListener('blur', releaseScrollbar);
+		return () => {
+			viewport.removeEventListener('pointerdown', handlePointerDown);
+			window.removeEventListener('pointerup', releaseScrollbar);
+			window.removeEventListener('pointercancel', releaseScrollbar);
+			window.removeEventListener('blur', releaseScrollbar);
+		};
 	});
 
 	// whenever `items` changes, invalidate the current heightmap
@@ -166,7 +194,11 @@
 >
 	<svelte-virtual-list-contents
 		bind:this={contents}
-		style="padding-top: {top}px; padding-bottom: {bottom}px;"
+		class:dragging-end={dragHeight !== null && end === items.length}
+		style:padding-top={`${dragHeight !== null && end === items.length ? 0 : top}px`}
+		style:padding-bottom={`${dragHeight === null ? bottom : 0}px`}
+		style:height={dragHeight === null ? 'auto' : `${dragHeight}px`}
+		style:overflow={dragHeight === null ? 'visible' : 'hidden'}
 	>
 		{#each visible as row (rowId?.(row.data) ?? row.index)}
 			<svelte-virtual-list-row>
@@ -181,12 +213,27 @@
 	svelte-virtual-list-viewport {
 		position: relative;
 		overflow-y: scroll;
+		/* Virtual row padding already controls the scroll position. */
+		overflow-anchor: none;
 		-webkit-overflow-scrolling: touch;
 		display: block;
 	}
 
-	svelte-virtual-list-contents,
-	svelte-virtual-list-row {
+	svelte-virtual-list-contents {
 		display: block;
+		box-sizing: border-box;
+	}
+
+	svelte-virtual-list-row {
+		/* Include child margins in the measured row height. */
+		display: flow-root;
+		flex-shrink: 0;
+	}
+
+	/* Keep the final rows visible if the initial height estimate was too large. */
+	.dragging-end {
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
 	}
 </style>
