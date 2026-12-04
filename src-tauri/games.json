@@ -206,7 +206,9 @@
 				"identifier": "4b3dcc5723454a47a9112d8fe8fd5f5c"
 			}
 		},
-		"backends": ["Thunderstore"]
+		"backends": [
+			"Thunderstore"
+		]
 	},
 	{
 		"name": "Titanfall 2: Northstar",
@@ -251,10 +253,17 @@
 				}
 			},
 			"defaultPort": 2456,
-			"clientOnlyCategories": ["Client-side"],
-			"serverCategories": ["Server-side"]
+			"clientOnlyCategories": [
+				"Client-side"
+			],
+			"serverCategories": [
+				"Server-side"
+			]
 		},
-		"backends": ["Thunderstore", "Hexium"]
+		"backends": [
+			"Thunderstore",
+			"Hexium"
+		]
 	},
 	{
 		"name": "20 Minutes Till Dawn",
@@ -751,7 +760,10 @@
 				"id": 3844970
 			}
 		},
-		"backends": ["Thunderstore", "Hexium"]
+		"backends": [
+			"Thunderstore",
+			"Hexium"
+		]
 	},
 	{
 		"name": "Carrier Deck",
@@ -1107,7 +1119,9 @@
 				"id": 2295170
 			}
 		},
-		"backends": ["Hexium"]
+		"backends": [
+			"Hexium"
+		]
 	},
 	{
 		"name": "Enter the Gungeon",
@@ -1392,7 +1406,9 @@
 			"name": "ReturnOfModding",
 			"packageName": "Hell2Modding-Hell2Modding",
 			"fileTarget": "./Ship",
-			"files": ["d3d12.dll"]
+			"files": [
+				"d3d12.dll"
+			]
 		},
 		"platforms": {
 			"steam": {
@@ -1494,7 +1510,10 @@
 				"id": 4001890
 			}
 		},
-		"backends": ["Thunderstore", "Hexium"]
+		"backends": [
+			"Thunderstore",
+			"Hexium"
+		]
 	},
 	{
 		"name": "Human Fall Flat",
@@ -2166,7 +2185,9 @@
 				"id": 3011360
 			}
 		},
-		"backends": ["Hexium"]
+		"backends": [
+			"Hexium"
+		]
 	},
 	{
 		"name": "Project Arrhythmia",
@@ -2290,7 +2311,9 @@
 		"name": "Risk Of Rain Returns",
 		"modLoader": {
 			"name": "ReturnOfModding",
-			"files": ["version.dll"]
+			"files": [
+				"version.dll"
+			]
 		},
 		"platforms": {
 			"steam": {
@@ -2483,6 +2506,18 @@
 		"platforms": {
 			"steam": {
 				"id": 3438850
+			}
+		}
+	},
+	{
+		"name": "Slip & Skid",
+		"slug": "slip-skid",
+		"modLoader": {
+			"name": "BepInEx"
+		},
+		"platforms": {
+			"steam": {
+				"id": 2651350
 			}
 		}
 	},
@@ -2688,7 +2723,10 @@
 				"id": 2080690
 			}
 		},
-		"backends": ["Thunderstore", "Hexium"]
+		"backends": [
+			"Thunderstore",
+			"Hexium"
+		]
 	},
 	{
 		"name": "Super Battle Golf",
@@ -2752,7 +2790,9 @@
 				"identifier": "3842cb79cc4146c7ae33f3ede64ca484"
 			}
 		},
-		"backends": ["Hexium"]
+		"backends": [
+			"Hexium"
+		]
 	},
 	{
 		"name": "TABS",
@@ -3210,6 +3250,8 @@
 				"id": 2929250
 			}
 		},
-		"backends": ["Hexium"]
+		"backends": [
+			"Hexium"
+		]
 	}
 ]
