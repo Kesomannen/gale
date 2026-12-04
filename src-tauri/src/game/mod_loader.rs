@@ -293,7 +293,7 @@ impl ModLoader<'static> {
 
     pub fn proxy_dll(&'static self) -> Option<&'static str> {
         match &self.kind {
-            ModLoaderKind::BepInEx { .. } => Some("winhttp"),
+            ModLoaderKind::BepInEx { .. } | ModLoaderKind::BepisLoader { .. } => Some("winhttp"),
             ModLoaderKind::GDWeave {} => Some("winmm"),
             ModLoaderKind::Shimloader {} => Some("dwmapi"),
             ModLoaderKind::ReturnOfModding { files } => Some(files[0]),
