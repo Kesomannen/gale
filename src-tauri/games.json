@@ -206,7 +206,7 @@
 				"identifier": "4b3dcc5723454a47a9112d8fe8fd5f5c"
 			}
 		},
-		"backends": ["Thunderstore", "Hexium"]
+		"backends": ["Thunderstore"]
 	},
 	{
 		"name": "Titanfall 2: Northstar",
@@ -1370,6 +1370,18 @@
 		"platforms": {
 			"steam": {
 				"id": 3400930
+			}
+		}
+	},
+	{
+		"name": "HANDS OVER",
+		"slug": "hands-over",
+		"modLoader": {
+			"name": "BepInEx"
+		},
+		"platforms": {
+			"steam": {
+				"id": 4661070
 			}
 		}
 	},
