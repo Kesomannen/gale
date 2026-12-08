@@ -1953,7 +1953,8 @@
 			"steam": {
 				"id": 3707400
 			}
-		}
+		},
+		"backends": ["Thunderstore", "Hexium"]
 	},
 	{
 		"name": "Ostranauts",
