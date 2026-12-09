@@ -2490,7 +2490,8 @@
 		"name": "Slip & Skid",
 		"slug": "slip-skid",
 		"modLoader": {
-			"name": "BepInEx"
+			"name": "BepInEx",
+			"packageName": "SlipSkid_Modding-BepInExPack_SlipSkid"
 		},
 		"platforms": {
 			"steam": {
