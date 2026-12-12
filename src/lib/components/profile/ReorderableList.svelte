@@ -3,7 +3,7 @@
 	import { isSortable } from '@dnd-kit/svelte/sortable';
 	import { PointerActivationConstraints, PointerSensor } from '@dnd-kit/dom';
 	import ReorderableMod from './ReorderableMod.svelte';
-	import type { ListItem, ProfileMod } from '$lib/types';
+	import type { ListItem, ProfileMod, QueryModsArgsWithoutMax } from '$lib/types';
 	import type { Snippet } from 'svelte';
 	import VirtualList from '../ui/VirtualList.svelte';
 	import ProfileModListItemNoContext from '../mod-list/ProfileModListItemNoContext.svelte';
@@ -11,13 +11,16 @@
 	type Props = {
 		items: ListItem[];
 		mod: Snippet<[{ mod: ProfileMod; index: number }]>;
+		queryArgs: QueryModsArgsWithoutMax;
 		onmove?: (item: ListItem, fromIndex: number, toIndex: number) => void;
 		reorderable?: boolean;
 	};
 
-	let { items = $bindable(), mod, onmove, reorderable = true }: Props = $props();
+	let { items = $bindable(), mod, queryArgs, onmove, reorderable = true }: Props = $props();
 
 	let hovering: ListItem | null = $state(null);
+
+	let virtualList: VirtualList<ListItem, string> | null = $state(null);
 
 	function itemId(item: ListItem) {
 		return item.type === 'folder' ? item.folder.id : item.mod.data.uuid;
@@ -44,6 +47,11 @@
 
 		onmove?.(removed, fromIndex, toIndex);
 	}
+
+	$effect(() => {
+		JSON.stringify(queryArgs);
+		virtualList?.scrollTo(0);
+	});
 </script>
 
 <DragDropProvider
@@ -55,7 +63,7 @@
 		})
 	]}
 >
-	<VirtualList {items} rowId={(item) => itemId(item)} itemHeight={58}>
+	<VirtualList {items} rowId={(item) => itemId(item)} bind:this={virtualList}>
 		{#snippet children({ item, index })}
 			{@const hovered = item === hovering}
 
