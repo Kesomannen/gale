@@ -2383,6 +2383,18 @@
 		}
 	},
 	{
+		"name": "Saturnalia",
+		"slug": "saturnalia",
+		"modLoader": {
+			"name": "BepInEx"
+		},
+		"platforms": {
+			"steam": {
+				"id": 916350
+			}
+		}
+	},
+	{
 		"name": "Scam With Your Friends",
 		"slug": "scam-with-your-friends",
 		"modLoader": {

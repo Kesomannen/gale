@@ -101,7 +101,7 @@
 	"dedicatedServerDialog_localSummary": "이 컴퓨터에서 {name}을(를) 실행합니다.",
 	"dedicatedServerDialog_nothingMessage": [
 		{
-			"declarations": ["input count","local countPlural = count: plural"],
+			"declarations": ["input count", "local countPlural = count: plural"],
 			"match": {
 				"countPlural=one": "서버가 이미 동기화 상태입니다. 파일 하나가 변경되지 않았습니다.",
 				"countPlural=other": "서버가 이미 동기화 상태입니다. 파일 {count}개가 변경되지 않았습니다."
@@ -146,7 +146,7 @@
 	"deploymentPreview_cancel": "취소",
 	"deploymentPreview_clientOnlyContent": [
 		{
-			"declarations": ["input count","local countPlural = count: plural"],
+			"declarations": ["input count", "local countPlural = count: plural"],
 			"match": {
 				"countPlural=one": "클라이언트 전용 모드 하나는 서버에 복사되지 않습니다.",
 				"countPlural=other": "클라이언트 전용 모드 {count}개는 서버에 복사되지 않습니다."
@@ -161,7 +161,7 @@
 	"deploymentPreview_noChanges": "변경되어야 할 서버 파일이 없습니다.",
 	"deploymentPreview_preservedContent": [
 		{
-			"declarations": ["input count","local countPlural = count: plural"],
+			"declarations": ["input count", "local countPlural = count: plural"],
 			"match": {
 				"countPlural=one": "Gale이 추적하지 않는 구성 파일 하나는 변경되지 않은 상태로 남습니다.",
 				"countPlural=other": "Gale이 추적하지 않는 구성 파일 {count}개는 변경되지 않은 상태로 남습니다."
@@ -180,7 +180,7 @@
 	"deploymentResult_cleanupContent": "프로필이 성공적으로 업로드되었습니다. 하지만 서버가 Gale의 제거 사항 일부를 허용하지 않았습니다.",
 	"deploymentResult_cleanupTitle": [
 		{
-			"declarations": ["input count","local countPlural = count: plural"],
+			"declarations": ["input count", "local countPlural = count: plural"],
 			"match": {
 				"countPlural=one": "서버 아이템 하나를 제거하지 못 했습니다",
 				"countPlural=other": "서버 아이템 {count}개를 제거하지 못 했습니다"
