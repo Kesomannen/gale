@@ -18,7 +18,7 @@ use super::{
 };
 use crate::{
     profile::{
-        ProfileModKind,
+        ProfileMod, ProfileModKind,
         export::{ExportFile, ExportedCode},
     },
     state::ManagerExt,
@@ -155,8 +155,8 @@ pub async fn upload_pack(args: ModpackArgs, app: AppHandle) -> Result<UploadSubm
 }
 
 #[command]
-pub fn copy_dependency_strings(app: AppHandle) -> Result<()> {
-    let str = concat_dependency_strings(&app);
+pub fn copy_dependency_strings(app: AppHandle, only_enabled: bool) -> Result<()> {
+    let str = concat_dependency_strings(&app, only_enabled);
 
     app.clipboard()
         .write_text(str)
@@ -166,8 +166,12 @@ pub fn copy_dependency_strings(app: AppHandle) -> Result<()> {
 }
 
 #[command]
-pub fn export_dependency_strings(app: AppHandle, directory: PathBuf) -> Result<()> {
-    let str = concat_dependency_strings(&app);
+pub fn export_dependency_strings(
+    app: AppHandle,
+    directory: PathBuf,
+    only_enabled: bool,
+) -> Result<()> {
+    let str = concat_dependency_strings(&app, only_enabled);
 
     let name = {
         let manager = app.lock_manager();
@@ -186,13 +190,18 @@ pub fn export_dependency_strings(app: AppHandle, directory: PathBuf) -> Result<(
     Ok(())
 }
 
-fn concat_dependency_strings(app: &AppHandle) -> String {
+fn concat_dependency_strings(app: &AppHandle, only_enabled: bool) -> String {
     let manager = app.lock_manager();
 
-    manager
-        .active_profile()
-        .mods
-        .iter()
+    format_dependency_strings(&manager.active_profile().mods, only_enabled)
+}
+
+fn format_dependency_strings<'a>(
+    mods: impl IntoIterator<Item = &'a ProfileMod>,
+    only_enabled: bool,
+) -> String {
+    mods.into_iter()
+        .filter(|profile_mod| !only_enabled || profile_mod.enabled)
         .map(|profile_mod| profile_mod.ident())
         .join("\n")
 }
@@ -295,4 +304,53 @@ pub fn set_excluded_export_files(app: AppHandle, excluded_files: HashSet<PathBuf
     profile.save(&app, false)?;
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use chrono::Utc;
+
+    use super::*;
+    use crate::profile::LocalMod;
+
+    fn dummy_mod(name: &str, enabled: bool) -> ProfileMod {
+        ProfileMod {
+            enabled,
+            install_time: Utc::now(),
+            kind: ProfileModKind::Local(Box::new(LocalMod {
+                author: Some("Author".to_owned()),
+                name: name.to_owned(),
+                version: Some(semver::Version::new(1, 0, 0)),
+                ..Default::default()
+            })),
+        }
+    }
+
+    #[test]
+    fn format_dependency_strings_includes_all_when_only_enabled_is_false() {
+        let mods = vec![
+            dummy_mod("EnabledA", true),
+            dummy_mod("DisabledB", false),
+            dummy_mod("EnabledC", true),
+        ];
+
+        assert_eq!(
+            format_dependency_strings(&mods, false),
+            "Author-EnabledA-1.0.0\nAuthor-DisabledB-1.0.0\nAuthor-EnabledC-1.0.0"
+        );
+    }
+
+    #[test]
+    fn format_dependency_strings_filters_disabled_when_only_enabled_is_true() {
+        let mods = vec![
+            dummy_mod("EnabledA", true),
+            dummy_mod("DisabledB", false),
+            dummy_mod("EnabledC", true),
+        ];
+
+        assert_eq!(
+            format_dependency_strings(&mods, true),
+            "Author-EnabledA-1.0.0\nAuthor-EnabledC-1.0.0"
+        );
+    }
 }
