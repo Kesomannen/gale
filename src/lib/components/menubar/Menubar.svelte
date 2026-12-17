@@ -102,7 +102,11 @@
 				'',
 				{
 					text: m.menuBar_profile_item_4(),
-					onclick: copyModList
+					onclick: () => copyModList(false)
+				},
+				{
+					text: m.menuBar_profile_copyEnabledModList(),
+					onclick: () => copyModList(true)
 				},
 				{
 					text: m.menuBar_profile_item_5(),
@@ -333,10 +337,12 @@
 		});
 	}
 
-	async function copyModList() {
-		await api.profile.export.copyDependencyStrings();
+	async function copyModList(onlyEnabled = false) {
+		await api.profile.export.copyDependencyStrings(onlyEnabled);
 		pushInfoToast({
-			message: m.menuBar_copyModList_message()
+			message: onlyEnabled
+				? m.menuBar_copyEnabledModList_message()
+				: m.menuBar_copyModList_message()
 		});
 	}
 

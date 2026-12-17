@@ -15,9 +15,10 @@ export const exportPack = (dir: string, args: ModpackArgs) => invoke('export_pac
 export const uploadPack = (args: ModpackArgs) =>
 	invoke<UploadSubmissionResult>('upload_pack', { args });
 export const getExportedFiles = () => invoke<ExportFile[]>('get_exported_files');
-export const copyDependencyStrings = () => invoke('copy_dependency_strings');
-export const exportDependencyStrings = (directory: string) =>
-	invoke('export_dependency_strings', { directory });
+export const copyDependencyStrings = (onlyEnabled = false) =>
+	invoke('copy_dependency_strings', { onlyEnabled });
+export const exportDependencyStrings = (directory: string, onlyEnabled = false) =>
+	invoke('export_dependency_strings', { directory, onlyEnabled });
 export const copyDebugInfo = () => invoke('copy_debug_info');
 export const generateChangelog = (args: ModpackArgs, all: boolean) =>
 	invoke<string>('generate_changelog', { args, all });
