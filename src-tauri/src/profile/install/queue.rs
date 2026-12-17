@@ -37,8 +37,8 @@ pub struct InstallQueue {
 #[derive(Default)]
 struct State {
     pending: VecDeque<InstallBatch>,
-    /// The profile id and package uuids of the currently installing batch.
-    processing: Option<(i64, Vec<Uuid>)>,
+    /// The profile id and `(package_uuid, full_name)` pairs of the currently installing batch.
+    processing: Option<(i64, Vec<(Uuid, String)>)>,
 }
 
 impl InstallQueue {
@@ -135,13 +135,37 @@ impl InstallQueueLock<'_> {
         self.state
             .processing
             .as_ref()
-            .is_some_and(|(other_profile_id, other_uuids)| {
-                *other_profile_id == profile_id && other_uuids.contains(&uuid)
+            .is_some_and(|(other_profile_id, other_mods)| {
+                *other_profile_id == profile_id
+                    && other_mods.iter().any(|(other_uuid, _)| *other_uuid == uuid)
             })
             || self.state.pending.iter().any(|batch| {
                 batch.profile_id == profile_id
                     && batch.mods.iter().any(|install| install.uuid() == uuid)
             })
+    }
+
+    pub fn has_mod_full_name(&self, full_name: &str, profile_id: i64) -> bool {
+        self.state
+            .processing
+            .as_ref()
+            .is_some_and(|(other_profile_id, other_mods)| {
+                *other_profile_id == profile_id
+                    && other_mods
+                        .iter()
+                        .any(|(_, other_name)| other_name == full_name)
+            })
+            || self.state.pending.iter().any(|batch| {
+                batch.profile_id == profile_id
+                    && batch
+                        .mods
+                        .iter()
+                        .any(|install| install.ident().full_name() == full_name)
+            })
+    }
+
+    pub fn has_any_mod(&self, uuid: Uuid, full_name: &str, profile_id: i64) -> bool {
+        self.has_mod(uuid, profile_id) || self.has_mod_full_name(full_name, profile_id)
     }
 
     fn push_batch<I>(
@@ -158,7 +182,9 @@ impl InstallQueueLock<'_> {
 
         let mods = mods
             .into_iter()
-            .filter(|install| !self.has_mod(install.uuid(), profile_id))
+            .filter(|install| {
+                !self.has_any_mod(install.uuid(), install.ident().full_name(), profile_id)
+            })
             .collect_vec();
 
         let mod_count = mods.len();
@@ -211,7 +237,10 @@ impl InstallQueueLock<'_> {
             let thunderstore = app.lock_thunderstore();
             let (_, profile) = manager.profile_by_id(profile_id)?;
 
-            if !allow_multiple && mods.len() == 1 && profile.has_mod(mods[0].uuid()) {
+            if !allow_multiple
+                && mods.len() == 1
+                && profile.has_any_mod(mods[0].uuid(), mods[0].ident().full_name())
+            {
                 bail!("mod is already installed");
             }
 
@@ -232,7 +261,7 @@ impl InstallQueueLock<'_> {
                 .context("failed to resolve dependencies")?;
 
             mods.into_iter()
-                .unique_by(super::ModInstall::uuid) // remove duplicate dependencies
+                .unique_by(|install| install.ident().full_name().to_owned()) // remove duplicate dependencies across backends
                 .rev() // install dependencies first
                 .collect_vec()
         };
@@ -245,7 +274,11 @@ impl InstallQueueLock<'_> {
         self.state.processing = next.as_ref().map(|batch| {
             (
                 batch.profile_id,
-                batch.mods.iter().map(super::ModInstall::uuid).collect(),
+                batch
+                    .mods
+                    .iter()
+                    .map(|install| (install.uuid(), install.ident().full_name().to_owned()))
+                    .collect(),
             )
         });
         next

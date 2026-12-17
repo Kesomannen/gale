@@ -292,6 +292,21 @@ impl Profile {
         self.get_mod(uuid).is_ok()
     }
 
+    /// Finds the package UUID of an installed Thunderstore/Hexium mod matching `full_name` (`Owner-Name`).
+    pub fn find_mod_uuid_by_full_name(&self, full_name: &str) -> Option<Uuid> {
+        self.thunderstore_mods()
+            .find(|(ts_mod, _)| ts_mod.ident.full_name() == full_name)
+            .map(|(ts_mod, _)| ts_mod.id.package_uuid)
+    }
+
+    pub fn has_mod_full_name(&self, full_name: &str) -> bool {
+        self.find_mod_uuid_by_full_name(full_name).is_some()
+    }
+
+    pub fn has_any_mod(&self, uuid: Uuid, full_name: &str) -> bool {
+        self.has_mod(uuid) || self.has_mod_full_name(full_name)
+    }
+
     fn thunderstore_mods(&self) -> impl Iterator<Item = (&ThunderstoreMod, bool)> {
         self.mods.iter().filter_map(ProfileMod::as_thunderstore)
     }
@@ -339,7 +354,7 @@ impl Profile {
     ) -> impl Iterator<Item = BorrowedMod<'a>> + 'a {
         thunderstore
             .dependencies(dependencies)
-            .filter(|dep| !self.has_mod(dep.package.uuid))
+            .filter(|dep| !self.has_any_mod(dep.package.uuid, dep.ident().full_name()))
     }
 
     fn log_path(&self) -> Result<PathBuf> {
@@ -793,5 +808,68 @@ impl ModManager {
 
     pub fn save_active_profile(&self, app: &AppHandle, notify_frontend: bool) -> Result<()> {
         self.active_profile().save(app, notify_frontend)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::thunderstore::ModId;
+
+    fn dummy_profile(mods: Vec<ProfileMod>) -> Profile {
+        Profile {
+            id: 1,
+            name: "Default".to_owned(),
+            path: PathBuf::new(),
+            mods,
+            game: game::from_slug("valheim").expect("valheim game should exist"),
+            ignored_version_updates: HashSet::new(),
+            ignored_package_updates: HashSet::new(),
+            config_cache: ConfigCache::default(),
+            linked_config: HashMap::new(),
+            modpack: None,
+            sync: None,
+            custom_args: String::new(),
+            server_settings: None,
+            missing: false,
+            excluded_export_files: HashSet::new(),
+        }
+    }
+
+    fn dummy_ts_mod(
+        owner: &str,
+        name: &str,
+        version: &str,
+        package_uuid: Uuid,
+        backend: Backend,
+    ) -> ProfileMod {
+        ProfileMod::new(ProfileModKind::Thunderstore(ThunderstoreMod {
+            ident: VersionIdent::new(owner, name, version),
+            id: ModId {
+                package_uuid,
+                version_uuid: Uuid::new_v4(),
+                backend,
+            },
+        }))
+    }
+
+    #[test]
+    fn has_any_mod_matches_same_owner_name_across_backends() {
+        let hexium_uuid = Uuid::new_v4();
+        let thunderstore_uuid = Uuid::new_v4();
+        let profile = dummy_profile(vec![dummy_ts_mod(
+            "seneaL",
+            "SeneaL_API",
+            "1.2.0",
+            hexium_uuid,
+            Backend::Hexium,
+        )]);
+
+        assert!(profile.has_any_mod(thunderstore_uuid, "seneaL-SeneaL_API"));
+        assert_eq!(
+            profile.find_mod_uuid_by_full_name("seneaL-SeneaL_API"),
+            Some(hexium_uuid)
+        );
+        assert!(!profile.has_any_mod(Uuid::new_v4(), "seneaL-OtherMod"));
     }
 }
