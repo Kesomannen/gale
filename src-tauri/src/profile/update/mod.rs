@@ -153,9 +153,13 @@ async fn install_updates(
                 .before_install(Box::new(|install, profile| {
                     // remove the old version
                     // check since it could be a new dependency being installed, not an update itself
-                    if profile.has_mod(install.uuid()) {
+                    if let Some(existing_uuid) = profile
+                        .has_mod(install.uuid())
+                        .then(|| install.uuid())
+                        .or_else(|| profile.find_mod_uuid_by_full_name(install.ident().full_name()))
+                    {
                         profile
-                            .force_remove_mod(install.uuid())
+                            .force_remove_mod(existing_uuid)
                             .context("failed to remove existing version")?;
                     }
 

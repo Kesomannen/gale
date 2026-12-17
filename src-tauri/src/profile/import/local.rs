@@ -65,7 +65,7 @@ pub async fn import_local_mod(
             let mods = app
                 .lock_thunderstore()
                 .dependencies(deps_with_backend)
-                .filter(|dep| !profile.has_mod(dep.package.uuid))
+                .filter(|dep| !profile.has_any_mod(dep.package.uuid, dep.ident().full_name()))
                 .map(std::convert::Into::into)
                 .collect::<Vec<_>>();
 

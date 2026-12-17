@@ -167,6 +167,10 @@ impl ModInstall {
         self.id.package_uuid
     }
 
+    pub fn ident(&self) -> &VersionIdent {
+        &self.ident
+    }
+
     pub fn enabled(&self) -> bool {
         self.enabled
     }
@@ -266,7 +270,7 @@ fn total_download_size(
         .chain(iter::once(borrowed))
         .filter(|borrowed| {
             !cache::path(borrowed.ident(), prefs).exists()
-                && !queue.has_mod(borrowed.package.uuid, profile.id)
+                && !queue.has_any_mod(borrowed.package.uuid, borrowed.ident().full_name(), profile.id)
         })
         .map(|borrowed| borrowed.version.file_size)
         .sum()
