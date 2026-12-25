@@ -2,6 +2,8 @@ use std::cmp::Ordering;
 
 use itertools::Itertools;
 
+#[cfg(target_os = "linux")]
+pub mod appimage;
 pub mod cmd;
 pub mod color;
 pub mod error;

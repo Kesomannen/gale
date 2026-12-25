@@ -35,6 +35,9 @@ fn create_steam_command(game_dir: &Path, game: Game, prefs: &Prefs) -> Result<Co
 
     let mut command = create_base_steam_command()?;
 
+    #[cfg(target_os = "linux")]
+    util::appimage::sanitize_env_if_needed(&mut command);
+
     command.arg("-applaunch").arg(steam.id.to_string());
 
     util::flatpak::wrap_command_if_needed(&mut command);
