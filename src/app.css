@@ -222,6 +222,10 @@
 
 		summary {
 			cursor: pointer;
+
+			img {
+				display: inline;
+			}
 		}
 	}
 
